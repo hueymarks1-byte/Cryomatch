@@ -49,6 +49,9 @@ class Handler(BaseHTTPRequestHandler):
                     return
             self.send_data(404,b"Reference image unavailable",head=head)
             return
+        if len(os.environ.get("CONTROL_PASSWORD","")) < 20:
+            self.send_data(503,b"Control Center locked. Owner must configure CONTROL_PASSWORD on Render.",head=head)
+            return
         if not authorized(self.headers.get("Authorization")):
             self.send_data(401,b"CryoMatch Control Center - authentication required.",challenge=True,head=head)
             return
@@ -67,6 +70,4 @@ class Handler(BaseHTTPRequestHandler):
     do_PATCH = do_POST
 
 if __name__ == "__main__":
-    if len(os.environ.get("CONTROL_PASSWORD","")) < 20:
-        raise SystemExit("Set CONTROL_PASSWORD to a strong random password before starting.")
     ThreadingHTTPServer(("0.0.0.0",int(os.environ.get("PORT","10000"))),Handler).serve_forever()
