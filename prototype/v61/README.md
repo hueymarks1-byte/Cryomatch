@@ -1,0 +1,8 @@
+# V6.1 — Synthetic central database reference
+Local SQLite prototype only. No live database, HTTP API, personal data or production credentials. Existing Render services are unchanged. PostgreSQL remains the production target in docs/PRODUCTION-ARCHITECTURE-V6.md.
+
+Run from this directory: `python -m unittest -v` (Python standard library only). The tests create and delete temporary databases. Do not commit any database files.
+
+Five tables cover synthetic partners, leads, allocations, invoice records and reconciled full payments. The service layer uses parameterized SQL and serialized SQLite write transactions to demonstrate idempotent request IDs, matching and monthly capacity, a three-free-lead quota, explicit simulated paid agreement, cancellation of reserved leads on permission withdrawal, a single active allocation per lead, and separate invoice/payment amounts in integer euro cents. Duplicate invoice/payment entries are rejected. The tests do not send anything.
+
+Limitations: matching is simplified to one service and region per synthetic partner; caller-supplied IDs, period, qualification and permission are trusted test inputs. No actual partner onboarding, versioned terms, verified authorization, contact store, audit trail, outbox, partial payment, tax calculation, invoice issuance, real consent management, retention or production backup/restore. Local persistence does not establish Render persistence. PostgreSQL migrations, concurrency guarantees and deployment are not implemented or verified. The prototype is not an API and must not accept real records. Next: PostgreSQL-specific schema, transactional tests and access-controlled staging API before any production integration.
